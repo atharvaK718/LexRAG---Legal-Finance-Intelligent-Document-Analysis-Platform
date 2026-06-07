@@ -1,0 +1,37 @@
+name: AI Evaluation Pipeline
+
+on:
+  pull_request:
+    paths:
+      - 'backend/prompts/**'
+      - 'backend/generation/**'
+      - 'backend/agents/**'
+  workflow_dispatch: # Allow manual triggers
+
+jobs:
+  evaluate-ai:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./backend
+    steps:
+    - uses: actions/checkout@v4
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+    
+    - name: Install dependencies
+      run: |
+        curl -sSL https://install.python-poetry.org | python3 -
+        poetry install
+
+    - name: Run Continuous Evaluation
+      env:
+        AZURE_OPENAI_API_KEY: ${{ secrets.AZURE_OPENAI_API_KEY }}
+        LANGCHAIN_TRACING_V2: "true"
+        LANGCHAIN_API_KEY: ${{ secrets.LANGCHAIN_API_KEY }}
+        LANGCHAIN_PROJECT: "lexrag-eval-ci"
+      run: |
+        echo "Running RAG Evaluation Suite (Faithfulness, Answer Relevance)..."
+        poetry run python -m evaluation.evaluator --ci-mode

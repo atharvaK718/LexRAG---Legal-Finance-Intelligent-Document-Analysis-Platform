@@ -1,0 +1,139 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Dark mode by default for professional sleek UI */
+    --background: #0A0A0F;
+    --foreground: #F8F8FF;
+
+    --card: #111118;
+    --card-foreground: #F8F8FF;
+
+    --popover: #16161F;
+    --popover-foreground: #F8F8FF;
+
+    --primary: #6366F1;
+    --primary-foreground: #FFFFFF;
+    --primary-hover: #818CF8;
+
+    --secondary: #8B5CF6;
+    --secondary-foreground: #FFFFFF;
+
+    --muted: #1E1E2E;
+    --muted-foreground: #A1A1C4;
+
+    --accent: #1E1E2E;
+    --accent-foreground: #F8F8FF;
+
+    --destructive: #EF4444;
+    --destructive-foreground: #FFFFFF;
+
+    --border: #1E1E2E;
+    --border-active: #2E2E4E;
+    --input: #1E1E2E;
+    --ring: #6366F1;
+
+    /* Semantic Colors */
+    --legal: #3B82F6;
+    --legal-muted: rgba(59, 130, 246, 0.15);
+    
+    --finance: #10B981;
+    --finance-muted: rgba(16, 185, 129, 0.15);
+    
+    --warning: #F59E0B;
+    --warning-muted: rgba(245, 158, 11, 0.15);
+    
+    --conflict: #F97316;
+    --conflict-muted: rgba(249, 115, 22, 0.15);
+    
+    --success: #22C55E;
+
+    --radius-lg: 12px;
+    --radius-md: 8px;
+    --radius-sm: 4px;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+    /* Prevent bouncing on overscroll */
+    overscroll-behavior-y: none;
+  }
+  
+  /* Selection styling */
+  ::selection {
+    @apply bg-primary/30 text-foreground;
+  }
+}
+
+/* Custom Scrollbar for sleek dark mode */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-muted rounded-full border-2 border-solid border-background;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-muted-foreground/50;
+}
+
+/* Legal text rendering optimizations */
+.legal-text {
+  font-family: Georgia, Cambria, "Times New Roman", Times, serif;
+  line-height: 1.8;
+  @apply text-[#E0E0E0];
+}
+
+/* Resizable panels handle */
+[data-panel-resize-handle-enabled] {
+  @apply bg-transparent w-2 -ml-1 transition-colors relative z-10;
+}
+[data-panel-resize-handle-enabled]:hover,
+[data-panel-resize-handle-enabled][data-panel-resize-handle-active] {
+  @apply bg-primary/20;
+}
+[data-panel-resize-handle-enabled]::after {
+  content: "";
+  @apply absolute left-1/2 top-0 bottom-0 w-[1px] bg-border transition-colors;
+}
+[data-panel-resize-handle-enabled]:hover::after,
+[data-panel-resize-handle-enabled][data-panel-resize-handle-active]::after {
+  @apply bg-primary;
+}
+
+/* Streaming animations */
+.cursor-blink {
+  animation: cursor-blink 1s step-end infinite;
+}
+
+.glow-primary {
+  box-shadow: 0 0 20px rgba(99, 102, 241, 0.15);
+}
+.glow-success {
+  box-shadow: 0 0 20px rgba(34, 197, 94, 0.15);
+}
+.glow-danger {
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.15);
+}
+
+/* Utility classes for React Flow */
+.react-flow__node {
+  @apply shadow-lg border border-border;
+}
+.react-flow__handle {
+  @apply w-2 h-2 bg-primary border-background;
+}
