@@ -57,30 +57,41 @@ graph TD
 We use a root-level `Makefile` to orchestrate the entire platform.
 
 ### Prerequisites
-- Docker & Docker Compose
 - Node.js 18+
 - Python 3.11+
-- Poetry
 
 ### 1. Setup Environment
+**Backend (Python):**
 ```bash
-# Install all dependencies (Frontend + Backend) and copy env templates
-make setup
+cd backend
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+cp .env.example .env
 ```
-*⚠️ Important: Open `backend/.env` and add your `AZURE_OPENAI_API_KEY` and `LANGCHAIN_API_KEY`.*
+*⚠️ Important: Open `backend/.env` and add your `GEMINI_API_KEY` and `LANGCHAIN_API_KEY`.*
 
-### 2. Boot Infrastructure
-Spin up the supporting databases (Postgres, Redis, Qdrant, Elasticsearch, Neo4j):
+**Frontend (Next.js):**
+*⚠️ Important for Windows Users: Your project folder name (`RAG-Legal & Finance`) contains an ampersand (`&`). This breaks Next.js scripts on Windows. Please rename the folder to `RAG-Legal-Finance` before running the frontend.*
 ```bash
-make docker-up
+cd frontend
+npm install
 ```
 
-### 3. Run the Platform
+### 2. Run the Platform
+Since this project uses cloud instances for the databases (Qdrant, Neo4j, Elasticsearch, Redis) as configured in `.env`, no local Docker infrastructure is required.
+
 Open two terminals to run the frontend and backend simultaneously:
 
 **Terminal 1 (Backend API):**
 ```bash
-make dev-backend
+cd backend
+.venv\Scripts\python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+**Terminal 2 (Web UI):**
+```bash
+cd frontend
+npm run dev
 ```
 
 **Terminal 2 (Web UI):**

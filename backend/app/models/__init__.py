@@ -6,6 +6,7 @@ from .chunk import Chunk
 from .audit_log import AuditLog
 from .query_log import QueryLog
 from .feedback import Feedback
+from .saved_answer import SavedAnswer
 
 __all__ = [
     "Base",
@@ -15,5 +16,6 @@ __all__ = [
     "Chunk",
     "AuditLog",
     "QueryLog",
-    "Feedback"
+    "Feedback",
+    "SavedAnswer"
 ]

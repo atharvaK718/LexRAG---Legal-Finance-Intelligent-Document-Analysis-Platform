@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from typing import Any
+from langchain_core.messages import HumanMessage
 
 from app.api.v1.schemas.query_schemas import QueryRequest, QueryResponse
 from retrieval.retrieval_pipeline import RetrievalPipeline
@@ -10,6 +11,7 @@ from vectorstore.qdrant_store import QdrantStore
 from search.elasticsearch_store import ElasticsearchStore
 from embeddings.embedding_manager import EmbeddingManager
 from knowledge_graph.neo4j_client import Neo4jClient
+from agents.rag_agent import RagAgent
 from config.logging_config import get_logger
 
 logger = get_logger(__name__)
@@ -27,6 +29,7 @@ graph_retriever = GraphRetriever(neo4j)
 
 retrieval_pipeline = RetrievalPipeline(hybrid_retriever, graph_retriever)
 generation_pipeline = GenerationPipeline()
+rag_agent = RagAgent(retrieval_pipeline, generation_pipeline)
 
 @router.post("/", response_model=QueryResponse)
 async def execute_query(request: QueryRequest) -> Any:
@@ -43,13 +46,18 @@ async def execute_query(request: QueryRequest) -> Any:
         if request.collection_id:
             filters["collection_id"] = request.collection_id
             
-        # 1. Retrieve Context
-        retrieval_result = await retrieval_pipeline.retrieve_and_assemble(request.query, filters)
+        # Run LangGraph Agent
+        state = {
+            "messages": [HumanMessage(content=request.query)],
+            "query": request.query,
+            "filters": filters
+        }
         
-        # 2. Generate and Verify
-        generation_result = await generation_pipeline.generate_and_verify(retrieval_result)
+        # ainvoke for async graph execution
+        final_state = await rag_agent.graph.ainvoke(state)
         
-        return generation_result
+        # Return generation result stored in state
+        return final_state.get("generation_result", {})
         
     except Exception as e:
         logger.error(f"Query execution failed: {e}", exc_info=True)

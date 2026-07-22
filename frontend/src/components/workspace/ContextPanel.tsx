@@ -3,7 +3,6 @@
 import React from 'react';
 import { useWorkspaceStore } from '@/stores/workspaceStore';
 import { CheckCircle2, ShieldAlert, FileText, Database, Info } from 'lucide-react';
-import { Progress } from '@/components/ui/Progress'; // Will implement next or use a div
 
 export function ContextPanel() {
   const { currentAnswer, isStreaming } = useWorkspaceStore();

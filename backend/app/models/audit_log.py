@@ -1,8 +1,8 @@
 import uuid
 from typing import Optional, Any
 
-from sqlalchemy import String, ForeignKey, Integer
-from sqlalchemy.dialects.postgresql import UUID, JSONB, INET
+from sqlalchemy import String, ForeignKey, Integer, JSON
+from sqlalchemy.dialects.postgresql import UUID, INET
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .base import Base
@@ -32,7 +32,7 @@ class AuditLog(Base):
     
     # Outcome
     status: Mapped[str] = mapped_column(String(20), nullable=False) # "success", "failure"
-    details: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    details: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
     
     def __repr__(self) -> str:
         return f"<AuditLog {self.action} on {self.resource_type}:{self.resource_id} ({self.status})>"

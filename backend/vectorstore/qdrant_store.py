@@ -23,7 +23,8 @@ class QdrantStore(BaseVectorStore):
             grpc_port=settings.qdrant.QDRANT_GRPC_PORT,
             prefer_grpc=True,
             api_key=settings.qdrant.QDRANT_API_KEY,
-            https=settings.qdrant.QDRANT_HTTPS
+            https=settings.qdrant.QDRANT_HTTPS,
+            check_compatibility=False
         )
 
     async def create_collection(self, collection_name: str, dimension: int, **kwargs) -> bool:

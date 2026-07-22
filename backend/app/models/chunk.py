@@ -1,8 +1,8 @@
 import uuid
 from typing import Optional, Any
 
-from sqlalchemy import String, Integer, ForeignKey, Text
-from sqlalchemy.dialects.postgresql import UUID, JSONB
+from sqlalchemy import String, Integer, ForeignKey, Text, JSON
+from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .base import Base
@@ -37,7 +37,7 @@ class Chunk(Base):
     chunk_type: Mapped[str] = mapped_column(String(50), default="text", index=True) # text, table, definition, heading
     
     # Enrichment
-    metadata_: Mapped[dict[str, Any]] = mapped_column("metadata", JSONB, default=dict)
+    metadata_: Mapped[dict[str, Any]] = mapped_column("metadata", JSON, default=dict)
     summary: Mapped[Optional[str]] = mapped_column(Text)
 
     def __repr__(self) -> str:

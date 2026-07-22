@@ -2,6 +2,10 @@ from typing import Any
 import re
 
 from config.logging_config import get_logger
+from ingestion.extractors.party_extractor import PartyExtractor
+from ingestion.extractors.date_extractor import DateExtractor
+from ingestion.extractors.cross_reference_extractor import CrossReferenceExtractor
+from ingestion.extractors.definition_extractor import DefinitionExtractor
 
 logger = get_logger(__name__)
 
@@ -45,5 +49,16 @@ class MetadataExtractor:
         date_match = re.search(r"dated as of ([A-Z][a-z]+ \d{1,2}, \d{4})", header_text, re.IGNORECASE)
         if date_match:
             metadata["effective_date"] = date_match.group(1)
+            
+        # 4. Use Sub-Extractors
+        party_extractor = PartyExtractor()
+        date_extractor = DateExtractor()
+        cross_ref_extractor = CrossReferenceExtractor()
+        def_extractor = DefinitionExtractor()
+        
+        metadata["parties"].extend(party_extractor.extract(header_text))
+        metadata["dates"] = date_extractor.extract(text)
+        metadata["cross_references"] = cross_ref_extractor.extract(text)
+        metadata["definitions"] = def_extractor.extract(text)
             
         return metadata

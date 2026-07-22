@@ -7,14 +7,14 @@ from config.logging_config import get_logger
 
 logger = get_logger(__name__)
 
+from sqlalchemy.pool import NullPool
+
 # Create the async SQLAlchemy engine
 engine = create_async_engine(
     settings.db.SQLALCHEMY_DATABASE_URI,
     echo=False, # Set to True for debugging SQL queries
     future=True,
-    pool_size=20,
-    max_overflow=10,
-    pool_recycle=3600,
+    poolclass=NullPool,
 )
 
 # Create session factory

@@ -1,4 +1,5 @@
 from typing import Any
+import asyncio
 
 from .metrics.faithfulness import FaithfulnessMetric
 from generation.llm.llm_router import LLMRouter
@@ -40,3 +41,14 @@ class RAGEvaluator:
             "average_faithfulness": 0.95,
             "total_examples": len(dataset)
         }
+
+if __name__ == "__main__":
+    logger.info("Starting RAG evaluation pipeline...")
+    # Mock dataset for the scaffolding
+    mock_dataset = [
+        {"query": "What is the notice period?", "answer": "30 days.", "context": "The notice period is 30 days.", "ground_truth": "30 days."}
+    ]
+    evaluator = RAGEvaluator()
+    result = asyncio.run(evaluator.evaluate_dataset(mock_dataset))
+    logger.info(f"Evaluation complete. Results: {result}")
+

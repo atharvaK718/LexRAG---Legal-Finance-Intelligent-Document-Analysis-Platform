@@ -1,17 +1,22 @@
-from typing import TypedDict, Annotated, Sequence
+from typing import TypedDict, Annotated, Sequence, Any
 import operator
 from langgraph.graph import StateGraph, END
 from langchain_core.messages import BaseMessage, HumanMessage, AIMessage
 
 from config.logging_config import get_logger
+from retrieval.retrieval_pipeline import RetrievalPipeline
+from generation.generation_pipeline import GenerationPipeline
 
 logger = get_logger(__name__)
 
 # Define State
 class AgentState(TypedDict):
     messages: Annotated[Sequence[BaseMessage], operator.add]
+    query: str
+    filters: dict[str, Any]
     plan: list[str]
-    context: list[dict]
+    retrieval_result: dict[str, Any]
+    generation_result: dict[str, Any]
     verification_status: str
 
 class RagAgent:
@@ -20,7 +25,9 @@ class RagAgent:
     Orchestrates planning, retrieving, analyzing, and verifying complex queries.
     """
     
-    def __init__(self):
+    def __init__(self, retrieval_pipeline: RetrievalPipeline, generation_pipeline: GenerationPipeline):
+        self.retrieval_pipeline = retrieval_pipeline
+        self.generation_pipeline = generation_pipeline
         self.graph = self._build_graph()
         
     def _build_graph(self):
@@ -49,29 +56,43 @@ class RagAgent:
         
         return workflow.compile()
         
-    def _plan_step(self, state: AgentState):
+    async def _plan_step(self, state: AgentState):
         """Break down complex query into steps."""
         logger.debug("Agent: Planning step")
-        # LLM call to create plan
+        # LLM call to create plan (Mocked for now)
         return {"plan": ["Find definitions", "Find obligations", "Compare"]}
         
-    def _retrieve_step(self, state: AgentState):
+    async def _retrieve_step(self, state: AgentState):
         """Execute retrieval tools based on plan."""
         logger.debug("Agent: Retrieval step")
-        # Call RetrievalPipeline
-        return {"context": [{"text": "Mock context"}]}
+        query = state.get("query", "")
+        filters = state.get("filters", {})
+        result = await self.retrieval_pipeline.retrieve_and_assemble(query, filters)
+        return {"retrieval_result": result}
         
-    def _synthesize_step(self, state: AgentState):
+    async def _synthesize_step(self, state: AgentState):
         """Generate answer from context."""
         logger.debug("Agent: Synthesis step")
-        # Call GenerationPipeline
-        return {"messages": [AIMessage(content="Generated answer based on context.")]}
+        retrieval_result = state.get("retrieval_result", {})
+        result = await self.generation_pipeline.generate_and_verify(retrieval_result)
         
-    def _verify_step(self, state: AgentState):
+        answer = result.get("answer", "")
+        return {
+            "generation_result": result,
+            "messages": [AIMessage(content=answer)]
+        }
+        
+    async def _verify_step(self, state: AgentState):
         """Verify the generated answer."""
         logger.debug("Agent: Verification step")
-        # Call VerificationPipeline
-        return {"verification_status": "pass"}
+        gen_result = state.get("generation_result", {})
+        
+        # Check verification status from generation pipeline
+        status = "pass"
+        if not gen_result.get("verification", {}).get("is_supported", True):
+             status = "fail"
+             
+        return {"verification_status": status}
         
     def _check_verification(self, state: AgentState):
         """Conditional routing based on verification."""

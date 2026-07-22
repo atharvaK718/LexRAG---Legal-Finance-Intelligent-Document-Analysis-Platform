@@ -14,7 +14,7 @@ LexRAG leverages an Agentic Hybrid-RAG approach to answer complex legal and fina
    - **Graph Retrieval (Neo4j)**: Extracts entity relationships (e.g., "Company A is a subsidiary of Company B").
 4. **Re-ranking**: Results from all three retrieval streams are scored and re-ranked using a Cross-Encoder to select the top `K` most relevant chunks.
 5. **Generation & Verification**:
-   - The LLM (Azure OpenAI `gpt-4o`) generates the answer with strict citations to the retrieved chunks.
+   - The LLM (Google Gemini `gemini-1.5-pro`) generates the answer with strict citations to the retrieved chunks.
    - An internal verifier agent checks the answer against the source chunks for hallucinations (Faithfulness).
 6. **Response**: The verified answer, confidence score, and source citations are returned to the user.
 

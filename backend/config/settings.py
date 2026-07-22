@@ -33,8 +33,8 @@ class DatabaseSettings(BaseSettings):
 
     @property
     def SQLALCHEMY_DATABASE_URI(self) -> str:
-        """Construct SQLAlchemy connection string for asyncpg."""
-        return f"postgresql+asyncpg://{self.POSTGRES_USER}:{self.POSTGRES_PASSWORD}@{self.POSTGRES_SERVER}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}"
+        """Construct SQLAlchemy connection string."""
+        return "sqlite+aiosqlite:///./lexrag.db"
 
 
 class RedisSettings(BaseSettings):
@@ -84,15 +84,19 @@ class Neo4jSettings(BaseSettings):
 
 
 class LLMSettings(BaseSettings):
-    """LLM configuration (Azure OpenAI and OpenAI)."""
+    """LLM configuration (Google Gemini, Azure OpenAI, and OpenAI)."""
+    GEMINI_MODEL_NAME: str = "gemini-1.5-pro"
+    GEMINI_MINI_MODEL_NAME: str = "gemini-1.5-flash"
+    
     AZURE_OPENAI_API_KEY: Optional[str] = None
     AZURE_OPENAI_ENDPOINT: Optional[str] = None
-    AZURE_OPENAI_API_VERSION: str = "2024-02-15-preview"
+    AZURE_OPENAI_API_VERSION: str = "2024-12-01-preview"
     AZURE_OPENAI_DEPLOYMENT_NAME: str = "gpt-4o"
     AZURE_OPENAI_MINI_DEPLOYMENT_NAME: str = "gpt-4o-mini"
     
     OPENAI_API_KEY: Optional[str] = None
     ANTHROPIC_API_KEY: Optional[str] = None
+    GEMINI_API_KEY: Optional[str] = None
     
     # LLM Parameters
     DEFAULT_TEMPERATURE: float = 0.0
@@ -106,11 +110,12 @@ class RAGSettings(BaseSettings):
     CHUNK_OVERLAP: int = 200
     
     # Retrieval
-    TOP_K_DENSE: int = 50
-    TOP_K_SPARSE: int = 50
+    TOP_K_DENSE: int = 20
+    TOP_K_SPARSE: int = 20
     TOP_K_GRAPH: int = 10
     TOP_K_RERANK: int = 20
     SIMILARITY_THRESHOLD: float = 0.75
+    GRAPH_RETRIEVAL_MIN_SCORE: float = 0.01
     
     # Embedding Models
     PRIMARY_EMBEDDING_MODEL: str = "BAAI/bge-large-en-v1.5"

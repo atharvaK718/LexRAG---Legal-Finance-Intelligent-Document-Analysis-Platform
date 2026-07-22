@@ -38,31 +38,41 @@ class RetrievalPipeline:
         search_queries = list(set([query] + expansions))
         
         # 2. Broad Retrieval (Hybrid)
+        import asyncio
         all_retrieved_chunks: dict[str, dict] = {} # Map ID to chunk to deduplicate
         
-        for sq in search_queries:
-            # We fetch more chunks to ensure a good pool for reranking
-            results = await self.hybrid_retriever.retrieve(
+        # Parallelize the retrieval for all queries
+        tasks = [
+            self.hybrid_retriever.retrieve(
                 query=sq, 
                 top_k=settings.rag.TOP_K_DENSE, 
                 filters=filters
             )
+            for sq in search_queries
+        ]
+        results_list = await asyncio.gather(*tasks)
+        
+        for results in results_list:
             for r in results:
                 all_retrieved_chunks[r["id"]] = r
                 
+        # We need them sorted by some initial score for the guard
         base_chunks = list(all_retrieved_chunks.values())
+        base_chunks.sort(key=lambda x: x.get("rrf_score", 0), reverse=True)
         
         # 3. Graph Retrieval (Expansion)
         if classification["query_type"] in ["LEGAL_REASONING", "DEFINITION_LOOKUP", "MULTI_HOP"]:
-            graph_results = await self.graph_retriever.retrieve(
-                query=query,
-                base_chunks=base_chunks[:10], # Only expand from top 10 to avoid noise
-                top_k=settings.rag.TOP_K_GRAPH
-            )
-            for r in graph_results:
-                if r["id"] not in all_retrieved_chunks:
-                    all_retrieved_chunks[r["id"]] = r
-                    base_chunks.append(r)
+            # Guard: only run graph retrieval if we have a confident base chunk
+            if base_chunks and base_chunks[0].get("rrf_score", 0) > settings.rag.GRAPH_RETRIEVAL_MIN_SCORE:
+                graph_results = await self.graph_retriever.retrieve(
+                    query=query,
+                    base_chunks=base_chunks[:10], # Only expand from top 10 to avoid noise
+                    top_k=settings.rag.TOP_K_GRAPH
+                )
+                for r in graph_results:
+                    if r["id"] not in all_retrieved_chunks:
+                        all_retrieved_chunks[r["id"]] = r
+                        base_chunks.append(r)
                     
         # 4. Reranking
         # We need the full list to rerank

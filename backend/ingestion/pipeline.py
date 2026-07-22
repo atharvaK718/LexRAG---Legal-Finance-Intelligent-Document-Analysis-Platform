@@ -13,6 +13,8 @@ from ingestion.chunking.structure_chunker import StructureChunker
 from ingestion.chunking.legal_chunker import LegalChunker
 from ingestion.chunking.chunk_enricher import ChunkEnricher
 from ingestion.extractors.metadata_extractor import MetadataExtractor
+from ingestion.layout.table_extractor import TableExtractor
+from ingestion.chunking.table_chunker import TableChunker
 from config.logging_config import get_logger
 
 logger = get_logger(__name__)
@@ -31,6 +33,8 @@ class IngestionPipeline:
         self.structure_builder = StructureBuilder()
         self.structure_chunker = StructureChunker()
         self.legal_chunker = LegalChunker()
+        self.table_extractor = TableExtractor()
+        self.table_chunker = TableChunker()
         self.chunk_enricher = ChunkEnricher()
         self.metadata_extractor = MetadataExtractor()
 
@@ -55,6 +59,9 @@ class IngestionPipeline:
             # 2. Layout Analysis
             elements = self.layout_analyzer.analyze(parsed_data)
             
+            # Explicitly extract tables and try to integrate them if they existed
+            table_data = self.table_extractor.extract_from_pdf(filename)
+            
             # 3. Structure Building (DST)
             root_node = self.structure_builder.build(elements)
             
@@ -69,6 +76,10 @@ class IngestionPipeline:
                 chunks = self.legal_chunker.chunk(root_node, document_id)
             else:
                 chunks = self.structure_chunker.chunk(root_node, document_id)
+                
+            # Run table chunker independently to capture tables intact
+            table_chunks = self.table_chunker.chunk(root_node, document_id)
+            chunks.extend(table_chunks)
                 
             # 6. Enrichment
             enriched_chunks = []

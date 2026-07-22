@@ -1,8 +1,8 @@
 import uuid
 from typing import Optional, Any
 
-from sqlalchemy import String, ForeignKey, Float, Text, Integer
-from sqlalchemy.dialects.postgresql import UUID, JSONB
+from sqlalchemy import String, ForeignKey, Float, Text, Integer, JSON
+from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .base import Base
@@ -32,12 +32,12 @@ class QueryLog(Base):
     documents_searched: Mapped[int] = mapped_column(Integer, default=0)
     chunks_retrieved: Mapped[int] = mapped_column(Integer, default=0)
     chunks_used: Mapped[int] = mapped_column(Integer, default=0)
-    retrieved_chunk_ids: Mapped[list[str]] = mapped_column(JSONB, default=list) # List of Qdrant point IDs
+    retrieved_chunk_ids: Mapped[list[str]] = mapped_column(JSON, default=list) # List of Qdrant point IDs
     
     # Verification
     confidence_score: Mapped[Optional[float]] = mapped_column(Float)
     confidence_level: Mapped[Optional[str]] = mapped_column(String(20))
-    verification_metrics: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    verification_metrics: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
     
     # Performance
     processing_time_ms: Mapped[int] = mapped_column(Integer, default=0)

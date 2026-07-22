@@ -2,7 +2,7 @@ import uuid
 from typing import Optional, Any
 
 from sqlalchemy import String, Integer, ForeignKey, Enum, JSON
-from sqlalchemy.dialects.postgresql import UUID, JSONB
+from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .base import Base
@@ -30,10 +30,10 @@ class Document(Base):
     chunks = relationship("Chunk", back_populates="document", cascade="all, delete-orphan")
     
     # Extracted metadata (parties, dates, governing law, etc.)
-    metadata_: Mapped[dict[str, Any]] = mapped_column("metadata", JSONB, default=dict)
+    metadata_: Mapped[dict[str, Any]] = mapped_column("metadata", JSON, default=dict)
     
     # Document Structure Tree (DST)
-    structure_tree: Mapped[Optional[dict[str, Any]]] = mapped_column(JSONB)
+    structure_tree: Mapped[Optional[dict[str, Any]]] = mapped_column(JSON)
     
     # Status
     status: Mapped[str] = mapped_column(String(50), default="uploaded", index=True) # uploaded, parsing, chunking, embedding, completed, failed

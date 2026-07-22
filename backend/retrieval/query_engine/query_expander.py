@@ -28,4 +28,5 @@ class QueryExpander:
             expansions.append(query_lower.replace("terminate", "cancel"))
             expansions.append(query_lower.replace("terminate", "end"))
             
-        return expansions
+        # Cap expansions to original query + 1 variant maximum
+        return expansions[:2]

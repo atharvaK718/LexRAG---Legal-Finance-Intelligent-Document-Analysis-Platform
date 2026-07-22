@@ -29,9 +29,9 @@ class LLMRouter:
     """
     
     def __init__(self):
-        # In a real app, instantiate OpenAI/Anthropic clients here
-        self.primary_llm = MockLLM()
-        self.fast_llm = MockLLM()
+        # In a real app, instantiate Gemini (Primary) and Azure OpenAI (Secondary) clients here
+        self.primary_llm = MockLLM() # Represents Gemini
+        self.fast_llm = MockLLM() # Represents Azure OpenAI fallback
         
     def get_llm(self, query_type: str, budget_tokens: int = 4000) -> BaseLLM:
         """Select appropriate LLM."""

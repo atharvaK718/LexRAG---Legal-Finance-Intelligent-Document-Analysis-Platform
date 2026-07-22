@@ -28,20 +28,22 @@ class HybridRetriever(BaseRetriever):
         query_embeddings = self.embedder.embed_query(query)
         dense_query = query_embeddings.get("dense")
         
-        # 2. Execute parallel searches (in a real app, use asyncio.gather)
-        # For simplicity, doing them sequentially here
-        dense_results = await self.qdrant.search(
+        # 2. Execute parallel searches
+        import asyncio
+        dense_task = self.qdrant.search(
             collection_name=self.collection_name,
             query_vector=dense_query, # type: ignore
             limit=settings.rag.TOP_K_DENSE,
             filters=filters
         )
         
-        sparse_results = await self.es.search(
+        sparse_task = self.es.search(
             query=query,
             limit=settings.rag.TOP_K_SPARSE,
             filters=filters
         )
+        
+        dense_results, sparse_results = await asyncio.gather(dense_task, sparse_task)
         
         # 3. Apply Reciprocal Rank Fusion (RRF)
         merged_results = self._reciprocal_rank_fusion(dense_results, sparse_results)
